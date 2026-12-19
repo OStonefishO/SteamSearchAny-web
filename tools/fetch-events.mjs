@@ -71,6 +71,44 @@ async function main() {
     console.log('featured 失败（不影响主体）:', e.message);
   }
 
+  // 3) Steam 官方新闻（冬促 / 夏促 / 厂商节等大促公告）
+  try {
+    const news = await jget('https://api.steampowered.com/ISteamNews/GetNewsForApp/v0002/?appid=593110&count=30&maxlength=300&format=json');
+    const items = (news && news.appnews && news.appnews.newsitems) || [];
+    const kw = /sale|fest|event|discount|promo|offer|deal|winter|summer|autumn|spring|特卖|促销|节|折/i;
+    const zhTitle = (t) => String(t)
+      .replace(/The Steam Winter Sale is here!/i, 'Steam 冬季特卖（冬促）进行中')
+      .replace(/The Steam Summer Sale is here!/i, 'Steam 夏季特卖（夏促）进行中')
+      .replace(/Steam Autumn Sale is here!/i, 'Steam 秋季特卖进行中')
+      .replace(/Steam Spring Sale is here!/i, 'Steam 春季特卖进行中')
+      .replace(/Black Friday discounts abound!/i, '黑色星期五特惠')
+      .replace(/Steam Next Fest is back!/i, 'Steam 新品节回来了')
+      .replace(/Steam Next Fest/i, 'Steam 新品节');
+    const seen = new Set();
+    const nowMs = Date.now();
+    out.news = items
+      .filter((x) => kw.test(String(x.title || '')))
+      .filter((x) => {
+        const t = String(x.title || '').trim();
+        const d = Number(x.date) * 1000;
+        if (!t || seen.has(t)) return false;
+        if (d && nowMs - d > 60 * 24 * 3600 * 1000) return false;   // 只留最近 60 天
+        seen.add(t);
+        return true;
+      })
+      .sort((p, q) => Number(q.date) - Number(p.date))
+      .slice(0, 6)
+      .map((x) => ({
+        title: zhTitle(String(x.title || '').trim()),
+        titleEn: String(x.title || '').trim(),
+        url: String(x.url || ''),
+        date: Number(x.date) ? Number(x.date) * 1000 : null,
+        contents: String(x.contents || '').replace(/<[^>]+>/g, ' ').replace(/\[img\][\s\S]*?\[\/img\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180),
+      }));
+  } catch (e) {
+    console.log('news 失败（不影响主体）:', e.message);
+  }
+
   await fs.mkdir(path.dirname(OUT), { recursive: true });
   await fs.writeFile(OUT, JSON.stringify(out), 'utf8');
   const size = (await fs.stat(OUT)).size;

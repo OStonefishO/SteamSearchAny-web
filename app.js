@@ -1249,7 +1249,18 @@ async function renderEvents() {
   const built = ev.built ? new Date(ev.built) : null;
   $('#eventsHint').textContent = `数据来自 Steam 商店接口${built ? ` · 更新于 ${built.getMonth() + 1}-${String(built.getDate()).padStart(2, '0')} ${String(built.getHours()).padStart(2, '0')}:${String(built.getMinutes()).padStart(2, '0')}` : ''} · 每天自动刷新`;
 
-  box.innerHTML = `<label class="chk" style="display:inline-flex;margin:2px 0 10px"><input type="checkbox" id="hideHotEv" ${state.hideHot ? 'checked' : ''}> 不看热门（评测 &gt; 1 万）</label>` + [
+  const newsHtml = (ev.news && ev.news.length)
+    ? '<div class="section-bar"><h3>官方活动</h3><span class="hint">Steam 官方公告 · 大促与厂商活动</span></div>' +
+      '<div class="news-grid">' + ev.news.map((n) =>
+        '<a class="news-card" href="' + esc(n.url || 'https://store.steampowered.com/') + '" target="_blank" rel="noreferrer">' +
+          '<div class="news-title">' + esc(n.title) + '</div>' +
+          '<div class="news-sub">' + esc(n.contents || '') + '</div>' +
+          '<div class="news-date">' + (n.date ? new Date(n.date).toLocaleDateString() : '') + '</div>' +
+        '</a>'
+      ).join('') + '</div>'
+    : '';
+
+  box.innerHTML = newsHtml + `<label class="chk" style="display:inline-flex;margin:2px 0 10px"><input type="checkbox" id="hideHotEv" ${state.hideHot ? 'checked' : ''}> 不看热门（评测 &gt; 1 万）</label>` + [
     section('💸 打折中的好价', '冷门佳作优先 —— 便宜、好评、还没人发现', ev.sections.specials || [], { sortByGem: true, limit: 24 }),
     section('🆕 刚上架', '最近发售的新作，先替你看看口碑', ev.sections.newReleases || [], { limit: 24 }),
     section('🧪 即将发售', '上架前先加进观察名单，Demo 见下方筛选', ev.sections.comingSoon || [], { limit: 18 }),
