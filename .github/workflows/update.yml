@@ -36,6 +36,14 @@ jobs:
         run: node tools/fetch-events.mjs
         continue-on-error: true
 
+      - name: Supabase 保活（防止免费项目 7 天不活跃被暂停）
+        continue-on-error: true
+        run: |
+          curl -s -o /dev/null -w "supabase keepalive: %{http_code}\n" \
+            -H "apikey: sb_publishable_CC_Vzm7CZ6u70nH0LfpU-Q_tUgTMz2a" \
+            -H "Authorization: Bearer sb_publishable_CC_Vzm7CZ6u70nH0LfpU-Q_tUgTMz2a" \
+            "https://rqjfdaxwqzulqxpwwmej.supabase.co/rest/v1/posts?select=id&limit=1"
+
       - name: 补系统需求与截图（每轮一批）
         run: node tools/fetch-extra.mjs --limit=2500
 
