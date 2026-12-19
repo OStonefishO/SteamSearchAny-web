@@ -1261,10 +1261,10 @@ async function renderEvents() {
     : '';
 
   box.innerHTML = newsHtml + `<label class="chk" style="display:inline-flex;margin:2px 0 10px"><input type="checkbox" id="hideHotEv" ${state.hideHot ? 'checked' : ''}> 不看热门（评测 &gt; 1 万）</label>` + [
-    section('💸 打折中的好价', '冷门佳作优先 —— 便宜、好评、还没人发现', ev.sections.specials || [], { sortByGem: true, limit: 24 }),
-    section('🆕 刚上架', '最近发售的新作，先替你看看口碑', ev.sections.newReleases || [], { limit: 24 }),
-    section('🧪 即将发售', '上架前先加进观察名单，Demo 见下方筛选', ev.sections.comingSoon || [], { limit: 18 }),
-    section('🔥 当前热销', '大盘在买什么，对照着看更清楚', ev.sections.topSellers || [], { limit: 18 }),
+    section('打折中的好价', '冷门佳作优先 —— 便宜、好评、还没人发现', ev.sections.specials || [], { sortByGem: true, limit: 24 }),
+    section('刚上架', '最近发售的新作，先替你看看口碑', ev.sections.newReleases || [], { limit: 24 }),
+    section('即将发售', '上架前先加进观察名单，Demo 见下方筛选', ev.sections.comingSoon || [], { limit: 18 }),
+    section('当前热销', '大盘在买什么，对照着看更清楚', ev.sections.topSellers || [], { limit: 18 }),
   ]
     .filter(Boolean)
     .join('') || `<div class="empty-state"><span class="big">🕳️</span>现场数据里没有与语料重合的游戏</div>`;
