@@ -541,7 +541,7 @@
       });
     }
     if (tail === 'tags') {
-      return jsonResponse({ ok: true, tags: topTags(Math.min(400, Number(q.get('limit')) || 80)) });
+      return jsonResponse({ ok: true, tags: topTags(Math.min(600, Number(q.get('limit')) || 200)) });
     }
     if (tail === 'search') {
       return jsonResponse({ ok: true, items: searchGames(q.get('q'), Math.min(30, Number(q.get('limit')) || 12)) });

@@ -213,9 +213,57 @@ async function loadStatus() {
 }
 
 // ---------------- 多选标签 ----------------
+const TAG_GROUPS = [
+  {
+    label: '游玩模式', single: true,
+    items: [
+      { id: 4182, zh: '单人' },
+      { id: 3859, zh: '多人' },
+      { id: 3841, zh: '本地合作' },
+      { id: 3843, zh: '在线合作' },
+      { id: 7368, zh: '本地多人' },
+      { id: 17770, zh: '异步多人' },
+      { id: 128, zh: '大型多人在线' },
+    ],
+  },
+  {
+    label: '热门类型', single: false,
+    items: [
+      { id: 1628, zh: '类银河战士恶魔城' },
+      { id: 1716, zh: '类 Rogue' },
+      { id: 3959, zh: '轻度 Rogue' },
+      { id: 1625, zh: '平台游戏' },
+      { id: 3799, zh: '视觉小说' },
+      { id: 1667, zh: '恐怖' },
+      { id: 1695, zh: '开放世界' },
+      { id: 3810, zh: '沙盒' },
+      { id: 1662, zh: '生存' },
+      { id: 122, zh: '角色扮演' },
+      { id: 9, zh: '策略' },
+      { id: 599, zh: '模拟' },
+      { id: 1774, zh: '射击' },
+      { id: 1664, zh: '解谜' },
+      { id: 3871, zh: '2D' },
+      { id: 4191, zh: '3D' },
+    ],
+  },
+];
+
+function renderTagGroups() {
+  const box = $('#tagGroups');
+  if (!box) return;
+  box.innerHTML = TAG_GROUPS.map((g, gi) =>
+    '<div class="tg-row"><span class="tg-label">' + esc(g.label) + '</span><div class="tg-items">' +
+    g.items.map((t) =>
+      '<button class="tg-chip' + (state.tagIds.includes(t.id) ? ' on' : '') +
+      '" data-gtag="' + t.id + '" data-gi="' + gi + '">' + esc(t.zh) + '</button>'
+    ).join('') +
+    '</div></div>'
+  ).join('');
+}
 async function loadTags() {
   try {
-    const data = await api('/api/tags?limit=120');
+    const data = await api('/api/tags?limit=600');
     state.tagList = data.tags;
     renderTagList('');
   } catch {
@@ -274,6 +322,7 @@ function toggleTag(id) {
   updateTagButton();
   renderTagChips();
   renderTagList($('#tagSearch')?.value ?? '');
+  renderTagGroups();
 }
 
 function closeTagPanel() {
@@ -1464,6 +1513,7 @@ function boot() {
     tagBtn.setAttribute('aria-expanded', String(willOpen));
     if (willOpen) {
       renderTagList($('#tagSearch').value);
+      renderTagGroups();
       setTimeout(() => $('#tagSearch').focus(), 50);
     }
   });
@@ -1472,6 +1522,28 @@ function boot() {
   $('#tagList')?.addEventListener('click', (ev) => {
     const item = ev.target.closest('[data-tag]');
     if (item) toggleTag(Number(item.dataset.tag));
+  });
+  $('#tagGroups')?.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-gtag]');
+    if (!b) return;
+    const id = Number(b.dataset.gtag);
+    const gi = Number(b.dataset.gi);
+    const group = TAG_GROUPS[gi];
+    const at = state.tagIds.indexOf(id);
+    if (at >= 0) state.tagIds.splice(at, 1);
+    else {
+      if (group && group.single) {
+        for (const it of group.items) {
+          const j = state.tagIds.indexOf(it.id);
+          if (j >= 0 && it.id !== id) state.tagIds.splice(j, 1);
+        }
+      }
+      state.tagIds.push(id);
+    }
+    updateTagButton();
+    renderTagChips();
+    renderTagList($('#tagSearch').value);
+    renderTagGroups();
   });
   $('#tagChips')?.addEventListener('click', (ev) => {
     const rm = ev.target.closest('[data-rmtag]');
@@ -1484,6 +1556,7 @@ function boot() {
     updateTagButton();
     renderTagChips();
     renderTagList($('#tagSearch').value);
+    renderTagGroups();
     roll();
   });
   $('#tagDone')?.addEventListener('click', () => {

@@ -39,7 +39,7 @@
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗼</text></svg>">
 <link rel="preload" href="fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2026-12-19-14705-21764632-3y0p">
+<link rel="stylesheet" href="style.css?v=2026-12-19-14705-21764632-40dg">
   <meta property="og:title" content="Steam 灯塔 · 找到没人注意到的那些游戏">
   <meta property="og:description" content="随机盲盒发现冷门佳作 + 多游戏加权相似检索（静态版，离线可跑）">
 </head>
@@ -143,7 +143,8 @@
             <svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           </button>
           <div class="multisel-panel" id="tagPanel" hidden>
-            <div class="ms-head">
+            <div class="tag-groups" id="tagGroups"></div>
+<div class="ms-head">
               <input id="tagSearch" type="text" placeholder="搜索标签（如 恐怖 / 农场）" autocomplete="off">
             </div>
             <div class="ms-list" id="tagList" role="listbox" aria-multiselectable="true"></div>
@@ -382,8 +383,8 @@
 
 <script src="config.js"></script>
   <script>window.LIGHTHOUSE_STATIC = true;</script>
-<script src="local-api.js?v=2026-12-19-14705-21764632-3y0p"></script>
-<script src="app.js?v=2026-12-19-14705-21764632-3y0p" type="module"></script>
+<script src="local-api.js?v=2026-12-19-14705-21764632-40dg"></script>
+<script src="app.js?v=2026-12-19-14705-21764632-40dg" type="module"></script>
 
 <script id="LH_BOOT_AUTH">
 // 独立绑定登录按钮：即使主程序还没就绪也能打开登录框
